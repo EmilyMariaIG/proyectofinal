@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sopa de Letras Espacial</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial; text-align: center; background: #0b1021; color: white; padding-top: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 55px); gap: 5px; justify-content: center; margin: 20px auto; background: #1e293b; padding: 15px; border-radius: 10px; width: max-content; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .letra { width: 55px; height: 55px; background: #334155; font-size: 22px; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer; user-select: none; border-radius: 5px; border: 1px solid #475569; transition: 0.2s; }
+        .letra.activa { background: #3b82f6; color: white; border-color: #60a5fa; transform: scale(1.1); z-index: 2; }
+        .letra.encontrada { background: #10b981; color: white; cursor: default; border-color: #34d399; }
+        button { padding: 12px 25px; font-size: 16px; background: #8b5cf6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #7c3aed; }
+        a { display: block; margin-top: 30px; text-decoration: none; font-weight: bold; color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <h2>Misión: Sopa de Letras</h2>
+    <p style="color: #94a3b8;">Encuentra las palabras <b>WEB</b> y <b>API</b>. Recompensa: 💰 200 pts.</p>
+    
+    <div class="grid" id="cuadricula">
+        <!-- W E B horizontal, A P I vertical -->
+        <div class="letra">X</div><div class="letra">W</div><div class="letra">E</div><div class="letra">B</div><div class="letra">Z</div>
+        <div class="letra">Y</div><div class="letra">A</div><div class="letra">Q</div><div class="letra">L</div><div class="letra">M</div>
+        <div class="letra">T</div><div class="letra">P</div><div class="letra">R</div><div class="letra">N</div><div class="letra">O</div>
+        <div class="letra">J</div><div class="letra">I</div><div class="letra">V</div><div class="letra">C</div><div class="letra">D</div>
+        <div class="letra">H</div><div class="letra">K</div><div class="letra">U</div><div class="letra">S</div><div class="letra">F</div>
+    </div>
+    
+    <button onclick="verificar()">Escanear Selección</button>
+    <a href="hub.html">← Abortar y Volver al Hub</a>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        let palabrasEncontradas = 0;
+
+        document.querySelectorAll('.letra').forEach(el => {
+            el.addEventListener('click', () => {
+                if(!el.classList.contains('encontrada')) el.classList.toggle('activa');
+            });
+        });
+
+        function verificar() {
+            const activas = document.querySelectorAll('.letra.activa');
+            let txt = Array.from(activas).map(el => el.innerText).join("");
+            
+            if((txt === "WEB" || txt === "BEW") && activas.length === 3) {
+                marcarEncontrada(activas, "WEB");
+            } else if((txt === "API" || txt === "IPA") && activas.length === 3) {
+                marcarEncontrada(activas, "API");
+            } else {
+                Swal.fire('Error', 'Combinación errónea o letras sobrantes.', 'error');
+                activas.forEach(el => el.classList.remove('activa'));
+            }
+        }
+
+        function marcarEncontrada(nodos, palabra) {
+            nodos.forEach(el => { el.classList.remove('activa'); el.classList.add('encontrada'); });
+            palabrasEncontradas++;
+            
+            if(palabrasEncontradas === 2) {
+                let db = JSON.parse(localStorage.getItem('usersDB'));
+                db[user].puntos += 200; // Dar 200 monedas
+                let msg = "¡Has ganado 💰 200 puntos!";
+                
+                if(100 > db[user].sopa) {
+                    db[user].sopa = 100;
+                    msg += " ¡Y un nuevo récord!";
+                }
+                localStorage.setItem('usersDB', JSON.stringify(db));
+                setTimeout(() => Swal.fire('¡Misión Cumplida!', msg, 'success').then(()=>window.location.href='hub.html'), 500);
+            } else {
+                Swal.fire('¡Bien!', `Palabra ${palabra} descifrada.`, 'success');
+            }
+        }
+    </script>
+</body>
+</html>

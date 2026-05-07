@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Contrarreloj</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #0b1021; color: white; display: flex; flex-direction: column; align-items: center; }
+        #app { background: #1e293b; padding: 30px; border-radius: 10px; width: 400px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        .header { display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; margin-bottom: 20px; color: #facc15; }
+        .pregunta { margin-bottom: 15px; }
+        select { width: 100%; padding: 10px; margin-top: 5px; font-size: 16px; background: #334155; color: white; border: none; border-radius: 5px;}
+        button { width: 100%; background: #3b82f6; color: white; border: none; cursor: pointer; border-radius: 5px; margin-top: 20px; padding: 12px; font-weight: bold;}
+        a { margin-top: 20px; color: #60a5fa; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <span>Quiz Avanzado</span>
+            <span id="tiempo">Tiempo: 30s</span>
+        </div>
+        <form id="quizForm">
+            <div class="pregunta">
+                <label>1. ¿Qué estructura de datos usa LIFO?</label>
+                <select id="q1" required><option value="">Selecciona...</option><option value="pila">Pila (Stack)</option><option value="cola">Cola (Queue)</option></select>
+            </div>
+            <div class="pregunta">
+                <label>2. ¿Método HTTP para crear recursos?</label>
+                <select id="q2" required><option value="">Selecciona...</option><option value="get">GET</option><option value="post">POST</option></select>
+            </div>
+            <div class="pregunta">
+                <label>3. ¿Qué significa API?</label>
+                <select id="q3" required><option value="">Selecciona...</option><option value="app">Application Prog. Interface</option><option value="auto">Automated Process Int.</option></select>
+            </div>
+            <button type="submit">Terminar y Ganar Puntos</button>
+        </form>
+    </div>
+    <a href="hub.html">← Volver al Hub</a>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        let tiempo = 30;
+        let intervalo = setInterval(() => {
+            tiempo--; document.getElementById('tiempo').innerText = `Tiempo: ${tiempo}s`;
+            if(tiempo <= 0) {
+                clearInterval(intervalo);
+                Swal.fire('Tiempo agotado', 'Se acabó el tiempo', 'warning').then(() => document.getElementById('quizForm').requestSubmit());
+            }
+        }, 1000);
+
+        document.getElementById('quizForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearInterval(intervalo);
+            
+            let correctas = 0;
+            if(document.getElementById('q1').value === 'pila') correctas++;
+            if(document.getElementById('q2').value === 'post') correctas++;
+            if(document.getElementById('q3').value === 'app') correctas++;
+
+            let score = correctas * 100 + (tiempo > 0 ? tiempo * 10 : 0);
+            let puntosGanados = correctas * 50; // ¡Moneda para la tienda!
+
+            let db = JSON.parse(localStorage.getItem('usersDB'));
+            
+            // Sumar puntos a la billetera del usuario
+            db[user].puntos += puntosGanados;
+
+            let mensaje = `Respuestas correctas: ${correctas}/3.\nHas ganado 💰 ${puntosGanados} puntos.`;
+            
+            // Guardar Score si es récord
+            if(score > db[user].quiz) {
+                db[user].quiz = score;
+                mensaje += '\n¡NUEVO RÉCORD de puntuación!';
+            }
+
+            localStorage.setItem('usersDB', JSON.stringify(db));
+
+            Swal.fire('Resultados', mensaje, 'info').then(() => window.location.href = 'hub.html');
+        });
+    </script>
+</body>
+</html>

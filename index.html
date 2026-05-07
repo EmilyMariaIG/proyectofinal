@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso - Sistema Solar</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { margin: 0; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif; }
+        .login-box { background: #1e293b; padding: 40px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); width: 300px; text-align: center; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; outline: none; background: #334155; color: white; box-sizing: border-box; }
+        input::placeholder { color: #94a3b8; }
+        button { width: 100%; padding: 12px; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 15px; font-size: 16px; transition: 0.2s; }
+        .btn-login { background: #3b82f6; } .btn-login:hover { background: #2563eb; }
+        .btn-register { background: #10b981; } .btn-register:hover { background: #059669; }
+        .hint { font-size: 14px; color: #94a3b8; margin-top: 20px; }
+        .hint a { color: #3b82f6; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .hint a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2 id="titulo">Iniciar Sesión</h2>
+        <input type="text" id="username" placeholder="Nombre de usuario" required>
+        <input type="password" id="password" placeholder="Contraseña" required>
+        <button id="action-btn" class="btn-login" onclick="procesarLogin()">Entrar al Hub</button>
+        <p class="hint" id="toggle-text">¿No tienes cuenta? <a onclick="cambiarModo()">Regístrate aquí</a></p>
+    </div>
+
+    <script>
+        let modoRegistro = false;
+
+        function cambiarModo() {
+            modoRegistro = !modoRegistro;
+            const titulo = document.getElementById('titulo');
+            const btn = document.getElementById('action-btn');
+            const toggleText = document.getElementById('toggle-text');
+            document.getElementById('username').value = ''; document.getElementById('password').value = '';
+
+            if (modoRegistro) {
+                titulo.innerText = "Crear Cuenta"; btn.innerText = "Registrarse"; btn.className = "btn-register"; btn.onclick = procesarRegistro;
+                toggleText.innerHTML = '¿Ya tienes cuenta? <a onclick="cambiarModo()">Inicia sesión</a>';
+            } else {
+                titulo.innerText = "Iniciar Sesión"; btn.innerText = "Entrar al Hub"; btn.className = "btn-login"; btn.onclick = procesarLogin;
+                toggleText.innerHTML = '¿No tienes cuenta? <a onclick="cambiarModo()">Regístrate aquí</a>';
+            }
+        }
+
+        function procesarLogin() {
+            const user = document.getElementById("username").value.trim();
+            const pass = document.getElementById("password").value.trim();
+            if(!user || !pass) return Swal.fire('Cuidado', 'Llena todos los campos', 'warning');
+
+            let db = JSON.parse(localStorage.getItem('usersDB')) || {};
+            if (!db[user]) return Swal.fire('Error', 'El usuario no existe.', 'error');
+            if (db[user].password !== pass) return Swal.fire('Error', 'Contraseña incorrecta.', 'error');
+
+            sessionStorage.setItem('currentUser', user);
+            window.location.href = 'hub.html';
+        }
+
+        function procesarRegistro() {
+            const user = document.getElementById("username").value.trim();
+            const pass = document.getElementById("password").value.trim();
+            if(!user || !pass) return Swal.fire('Cuidado', 'Llena todos los campos', 'warning');
+
+            let db = JSON.parse(localStorage.getItem('usersDB')) || {};
+            if (db[user]) return Swal.fire('Error', 'Usuario en uso.', 'error');
+
+            // AQUÍ AGREGAMOS: el historial de codigosUsados
+            db[user] = { 
+                password: pass, sopa: 0, crucigrama: 0, quiz: 0, gato: 0, puzzle: 0, 
+                puntos: 0, mascota: false, color: '#facc15',
+                sombrero: false, lentes: false, capa: false,
+                codigosUsados: [] 
+            };
+            localStorage.setItem('usersDB', JSON.stringify(db));
+            
+            sessionStorage.setItem('currentUser', user);
+            Swal.fire('¡Registrado!', 'Cuenta creada exitosamente.', 'success').then(() => window.location.href = 'hub.html');
+        }
+    </script>
+</body>
+</html>

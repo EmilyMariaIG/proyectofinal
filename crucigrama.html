@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crucigrama Galáctico</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #0b1021; color: white; padding-top: 20px; margin: 0; }
+        .crossword { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 5px; justify-content: center; margin: 30px auto; background: #1e293b; padding: 20px; border-radius: 10px; width: max-content; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        .cell { width: 100%; height: 100%; box-sizing: border-box; text-align: center; font-size: 28px; text-transform: uppercase; font-weight: bold; border: 2px solid #8b5cf6; outline: none; background: #334155; color: white; border-radius: 5px; }
+        .cell:focus { background: #4c1d95; border-color: #a78bfa; }
+        .blank { visibility: hidden; }
+        .number { position: absolute; font-size: 12px; margin: 4px; color: #facc15; font-weight: bold; pointer-events: none; z-index: 10; }
+        button { background: #10b981; color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #059669; }
+        a { display: block; margin-top: 20px; text-decoration: none; font-weight: bold; color: #60a5fa; }
+        .pistas { background: #1e293b; max-width: 350px; margin: auto; padding: 15px; border-radius: 8px; text-align: left; border-left: 5px solid #8b5cf6; color: #cbd5e1; }
+    </style>
+</head>
+<body>
+    <h2>Terminal de Crucigrama</h2>
+    <div class="pistas">
+        <strong style="color:white;">Coordenadas:</strong><br><br>
+        <b>1 H:</b> Conjunto de computadoras conectadas (3 let).<br>
+        <b>2 V:</b> Red informática mundial "internet" (3 let).<br>
+        <span style="color:#facc15; font-size:12px;">Recompensa: 💰 150 pts.</span>
+    </div>
+
+    <div class="crossword">
+        <div class="blank"></div><div style="position:relative"><span class="number">2</span><input id="c1" class="cell" maxlength="1" data-next="c2"></div><div class="blank"></div>
+        <div style="position:relative"><span class="number">1</span><input id="c2" class="cell" maxlength="1" data-next="c3"></div><input id="c3" class="cell" maxlength="1" data-next="c4"><input id="c4" class="cell" maxlength="1" data-next="c5">
+        <div class="blank"></div><input id="c5" class="cell" maxlength="1"><div class="blank"></div>
+    </div>
+
+    <button onclick="validar()">Desencriptar</button>
+    <a href="hub.html">← Volver al Hub</a>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        document.querySelectorAll('.cell').forEach(input => {
+            input.addEventListener('input', function() {
+                if(this.value.length === 1 && this.dataset.next) {
+                    document.getElementById(this.dataset.next).focus();
+                }
+            });
+        });
+
+        function validar() {
+            let res = document.getElementById('c1').value.toUpperCase() + document.getElementById('c2').value.toUpperCase() + document.getElementById('c3').value.toUpperCase() + document.getElementById('c4').value.toUpperCase() + document.getElementById('c5').value.toUpperCase();
+            
+            if(res === "WREDB") {
+                let db = JSON.parse(localStorage.getItem('usersDB'));
+                db[user].puntos += 150; // Sumar puntos a la tienda
+                let msg = "Has ganado 💰 150 puntos.";
+                
+                if(500 > db[user].crucigrama) {
+                    db[user].crucigrama = 500;
+                    msg += " ¡Y batiste tu récord!";
+                }
+                localStorage.setItem('usersDB', JSON.stringify(db));
+                Swal.fire('¡Acceso Concedido!', msg, 'success').then(()=>window.location.href='hub.html');
+            } else {
+                Swal.fire('Acceso Denegado', 'Datos incorrectos.', 'warning');
+            }
+        }
+    </script>
+</body>
+</html>

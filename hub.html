@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Hub Principal - Cosmos</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { margin: 0; height: 100vh; background: #0b1021 url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=2048&auto=format&fit=crop') center/cover no-repeat fixed; color: white; display: flex; font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden; }
+        
+        .panel-records { width: 250px; background: rgba(11, 16, 33, 0.6); backdrop-filter: blur(12px); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); box-shadow: 5px 0 15px rgba(0,0,0,0.5); z-index: 20; position: relative; }
+        .panel-records h3 { border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; font-size: 24px; transition: color 0.3s; }
+        
+        .puntos-box { background: rgba(255,215,0,0.2); border: 1px solid gold; padding: 10px; border-radius: 5px; text-align: center; font-weight: bold; color: gold; margin-bottom: 15px; }
+        .record-item { display: flex; justify-content: space-between; margin: 10px 0; background: rgba(255,255,255,0.1); padding: 8px; border-radius: 5px; font-size: 14px; }
+        
+        .btn-shop { width: 100%; padding: 10px; background: #8b5cf6; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        .btn-shop:hover { background: #7c3aed; }
+        .btn-logout { width: 100%; padding: 10px; background: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        
+        /* Contenedor del Stickman animado */
+        .mascota-container { position: absolute; bottom: 20px; right: -80px; width: 60px; height: 100px; display: none; animation: float 2s infinite ease-in-out; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+
+        /* Modal Tienda con Scroll */
+        .tienda-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e293b; padding: 20px; border-radius: 10px; box-shadow: 0 0 30px rgba(0,0,0,0.8); z-index: 100; width: 320px; max-height: 80vh; overflow-y: auto; text-align: center; border: 2px solid #8b5cf6; }
+        .tienda-modal::-webkit-scrollbar { width: 8px; }
+        .tienda-modal::-webkit-scrollbar-thumb { background: #8b5cf6; border-radius: 4px; }
+        .tienda-item { background: #334155; padding: 15px; margin: 10px 0; border-radius: 5px; text-align: left; }
+        .tienda-item h4 { margin: 0 0 5px 0; color: #facc15; }
+        .tienda-item p { margin: 0 0 10px 0; font-size: 12px; color: #cbd5e1; }
+        .tienda-item button { background: #10b981; border: none; padding: 8px; color: white; cursor: pointer; border-radius: 3px; font-weight: bold; width: 100%; transition: 0.2s; }
+        .tienda-item button:disabled { background: #64748b; cursor: not-allowed; }
+        .btn-close { background: #ef4444; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 3px; margin-top: 10px; font-weight: bold; width: 100%; }
+
+        /* Estilos del Sistema Solar */
+        .sistema-wrapper { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
+        .sistema { position: relative; width: 500px; height: 500px; display: flex; justify-content: center; align-items: center; }
+        .sol { position: absolute; width: 130px; height: 130px; background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #451a03; box-shadow: 0 0 60px #eab308; z-index: 10; text-align: center; font-size: 14px; }
+        .orbita { position: absolute; width: 360px; height: 360px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.3); animation: girar 30s linear infinite; }
+        .planeta { position: absolute; width: 90px; height: 90px; border-radius: 50%; display: flex; justify-content: center; align-items: center; text-decoration: none; color: white; font-weight: bold; transition: 0.3s; text-align: center; font-size: 13px; margin-top: -45px; margin-left: -45px; }
+        .planeta:hover { transform: scale(1.15); box-shadow: 0 0 25px white; z-index: 30; }
+        .p1 { top: calc(50% - 180px); left: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); }
+        .p2 { top: calc(50% - 56px); left: calc(50% + 171px); background: radial-gradient(circle at 30% 30%, #34d399, #047857); }
+        .p3 { top: calc(50% + 146px); left: calc(50% + 106px); background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); }
+        .p4 { top: calc(50% + 146px); left: calc(50% - 106px); background: radial-gradient(circle at 30% 30%, #a78bfa, #6d28d9); }
+        .p5 { top: calc(50% - 56px); left: calc(50% - 171px); background: radial-gradient(circle at 30% 30%, #f472b6, #be185d); }
+        @keyframes girar { 100% { transform: rotate(360deg); } }
+        .planeta span { animation: contra-girar 30s linear infinite; display: block; width: 100%; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        @keyframes contra-girar { 100% { transform: rotate(-360deg); } }
+    </style>
+</head>
+<body>
+    <div class="panel-records">
+        <h3 id="nombreUsuario">Usuario</h3>
+        <div class="puntos-box">💰 <span id="r-puntos">0</span> pts</div>
+        
+        <div class="record-item"><span>Sopa:</span> <strong id="r-sopa">0</strong></div>
+        <div class="record-item"><span>Crucigrama:</span> <strong id="r-crucigrama">0</strong></div>
+        <div class="record-item"><span>Quiz:</span> <strong id="r-quiz">0</strong></div>
+        <div class="record-item"><span>Gato:</span> <strong id="r-gato">0</strong></div>
+        <div class="record-item"><span>Puzzle:</span> <strong id="r-puzzle">0</strong></div>
+        
+        <button class="btn-shop" onclick="abrirTienda()">🛒 Tienda Cósmica</button>
+        <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+
+        <!-- Stickman con Capas de Ropa Ocultas -->
+        <div class="mascota-container" id="stickman">
+            <svg viewBox="0 0 50 100" stroke="white" stroke-width="3" fill="none" stroke-linecap="round">
+                <path id="svg-capa" d="M20,35 L5,80 L45,80 Z" fill="#ef4444" stroke="none" display="none"/>
+                <circle cx="25" cy="22" r="12" fill="rgba(255,255,255,0.2)"/>
+                <line x1="25" y1="34" x2="25" y2="65"/> 
+                <line x1="25" y1="40" x2="10" y2="55"/> 
+                <line x1="25" y1="40" x2="40" y2="55"/> 
+                <line x1="25" y1="65" x2="12" y2="90"/> 
+                <line x1="25" y1="65" x2="38" y2="90"/> 
+                <g id="svg-lentes" display="none" stroke="none">
+                    <rect x="15" y="18" width="8" height="6" rx="2" fill="#111"/>
+                    <rect x="27" y="18" width="8" height="6" rx="2" fill="#111"/>
+                    <line x1="23" y1="21" x2="27" y2="21" stroke="#111" stroke-width="2"/>
+                </g>
+                <g id="svg-sombrero" display="none" stroke="none">
+                    <rect x="17" y="0" width="16" height="12" fill="#8b5cf6"/>
+                    <rect x="13" y="10" width="24" height="3" fill="#8b5cf6"/>
+                    <rect x="17" y="8" width="16" height="2" fill="#facc15"/> 
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Modal de la Tienda -->
+    <div class="tienda-modal" id="tienda">
+        <h2 style="margin-top:0;">Tienda</h2>
+        
+        <!-- SECCIÓN DE CÓDIGOS PROMOCIONALES -->
+        <div class="tienda-item" style="border: 1px solid #facc15; background: rgba(250, 204, 21, 0.1);">
+            <h4 style="color: #facc15;">🎁 Código Promocional</h4>
+            <p>Ingresa un código secreto para obtener recompensas.</p>
+            <input type="text" id="promoCode" placeholder="Ej: DUDE" style="width:100%; padding:8px; margin-top:5px; margin-bottom:10px; border-radius:3px; border:none; text-transform:uppercase; box-sizing:border-box;">
+            <button onclick="canjearCodigo()" style="background:#facc15; color:#451a03;">Canjear Código</button>
+        </div>
+
+        <div class="tienda-item">
+            <h4>Color del Nombre (50 pts)</h4>
+            <input type="color" id="colorPicker" value="#facc15" style="width:100%; margin-top:5px; height:30px; border:none;">
+            <button onclick="comprarColor()">Aplicar Color</button>
+        </div>
+
+        <div class="tienda-item">
+            <h4>Mascota Stickman (300 pts)</h4>
+            <p>Necesaria para poder comprar ropa.</p>
+            <button id="btnMascota" onclick="comprarMascota()">Comprar Mascota</button>
+        </div>
+
+        <div class="tienda-item">
+            <h4>Lentes Oscuros (100 pts)</h4>
+            <button id="btnLentes" onclick="comprarRopa('lentes', 100)">Comprar Lentes</button>
+        </div>
+
+        <div class="tienda-item">
+            <h4>Sombrero Espacial (150 pts)</h4>
+            <button id="btnSombrero" onclick="comprarRopa('sombrero', 150)">Comprar Sombrero</button>
+        </div>
+
+        <div class="tienda-item">
+            <h4>Capa de Héroe (200 pts)</h4>
+            <button id="btnCapa" onclick="comprarRopa('capa', 200)">Comprar Capa</button>
+        </div>
+
+        <button class="btn-close" onclick="cerrarTienda()">Cerrar Tienda</button>
+    </div>
+
+    <!-- Sistema Solar -->
+    <div class="sistema-wrapper">
+        <div class="sistema">
+            <div class="sol">HUB<br>PRINCIPAL</div>
+            <div class="orbita">
+                <a href="sopa.html" class="planeta p1"><span>Sopa de<br>Letras</span></a>
+                <a href="crucigrama.html" class="planeta p2"><span>Crucigrama<br>Sencillo</span></a>
+                <a href="cuestionario.html" class="planeta p3"><span>Quiz<br>con Tiempo</span></a>
+                <a href="juego.html" class="planeta p4"><span>Juego del<br>Gato</span></a>
+                <a href="rompecabezas.html" class="planeta p5"><span>Puzzle de<br>Imagen</span></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        let db = JSON.parse(localStorage.getItem('usersDB'));
+        let misDatos = db[user];
+
+        // RETROCOMPATIBILIDAD: Para cuentas viejas que no tienen estas variables
+        if(misDatos.sombrero === undefined) misDatos.sombrero = false;
+        if(misDatos.lentes === undefined) misDatos.lentes = false;
+        if(misDatos.capa === undefined) misDatos.capa = false;
+        if(misDatos.codigosUsados === undefined) misDatos.codigosUsados = [];
+
+        function actualizarUI() {
+            document.getElementById('nombreUsuario').innerText = `Piloto: ${user}`;
+            document.getElementById('nombreUsuario').style.color = misDatos.color;
+            document.getElementById('r-puntos').innerText = misDatos.puntos;
+            
+            document.getElementById('r-sopa').innerText = misDatos.sopa;
+            document.getElementById('r-crucigrama').innerText = misDatos.crucigrama;
+            document.getElementById('r-quiz').innerText = misDatos.quiz;
+            document.getElementById('r-gato').innerText = misDatos.gato;
+            document.getElementById('r-puzzle').innerText = misDatos.puzzle;
+
+            // Mostrar Mascota y Ropa
+            if(misDatos.mascota) {
+                document.getElementById('stickman').style.display = 'block';
+                document.getElementById('btnMascota').innerText = "Ya Equipado";
+                document.getElementById('btnMascota').disabled = true;
+            }
+            if(misDatos.lentes) {
+                document.getElementById('svg-lentes').style.display = 'block';
+                document.getElementById('btnLentes').innerText = "Equipado";
+                document.getElementById('btnLentes').disabled = true;
+            }
+            if(misDatos.sombrero) {
+                document.getElementById('svg-sombrero').style.display = 'block';
+                document.getElementById('btnSombrero').innerText = "Equipado";
+                document.getElementById('btnSombrero').disabled = true;
+            }
+            if(misDatos.capa) {
+                document.getElementById('svg-capa').style.display = 'block';
+                document.getElementById('btnCapa').innerText = "Equipado";
+                document.getElementById('btnCapa').disabled = true;
+            }
+        }
+        
+        actualizarUI(); // Cargar la interfaz
+
+        // Lógica de Tienda y Códigos
+        function abrirTienda() { document.getElementById('tienda').style.display = 'block'; }
+        function cerrarTienda() { document.getElementById('tienda').style.display = 'none'; }
+
+        function guardarDatos() {
+            db[user] = misDatos;
+            localStorage.setItem('usersDB', JSON.stringify(db));
+            actualizarUI();
+        }
+
+        // FUNCIÓN PARA CANJEAR CÓDIGOS
+        function canjearCodigo() {
+            let codeInput = document.getElementById('promoCode');
+            let code = codeInput.value.trim().toLowerCase(); // Lo pasamos a minúsculas
+            
+            if(!code) return Swal.fire('Atención', 'Ingresa un código primero.', 'warning');
+
+            if(misDatos.codigosUsados.includes(code)) {
+                return Swal.fire('Error', 'Ya has utilizado este código promocional.', 'error');
+            }
+
+            // Aquí verificamos los códigos existentes
+            if(code === 'dude') {
+                misDatos.puntos += 1000;
+                misDatos.codigosUsados.push(code); // Guardamos que ya lo usó
+                guardarDatos();
+                codeInput.value = ''; // Limpiamos el input
+                Swal.fire('¡Código Secreto Aceptado!', 'Has recibido 💰 1000 puntos.', 'success');
+            } else {
+                Swal.fire('Código Inválido', 'El código ingresado no existe o expiró.', 'error');
+            }
+        }
+
+        function comprarColor() {
+            if(misDatos.puntos >= 50) {
+                misDatos.puntos -= 50; misDatos.color = document.getElementById('colorPicker').value;
+                guardarDatos(); Swal.fire('¡Genial!', 'Color actualizado.', 'success');
+            } else {
+                Swal.fire('Ops', 'No tienes suficientes puntos.', 'error');
+            }
+        }
+
+        function comprarMascota() {
+            if(misDatos.mascota) return;
+            if(misDatos.puntos >= 300) {
+                misDatos.puntos -= 300; misDatos.mascota = true;
+                guardarDatos(); Swal.fire('¡Felicidades!', '¡Tienes un nuevo compañero!', 'success');
+            } else {
+                Swal.fire('Ops', 'Te faltan puntos.', 'error');
+            }
+        }
+
+        function comprarRopa(prenda, precio) {
+            if(!misDatos.mascota) return Swal.fire('Espera...', 'Primero debes comprar al Stickman.', 'warning');
+            if(misDatos[prenda]) return; 
+            
+            if(misDatos.puntos >= precio) {
+                misDatos.puntos -= precio; misDatos[prenda] = true;
+                guardarDatos(); Swal.fire('¡Compra Exitosa!', 'Tu mascota se ve con mucho más estilo.', 'success');
+            } else {
+                Swal.fire('Fondos Insuficientes', `Necesitas ${precio} puntos.`, 'error');
+            }
+        }
+
+        function logout() { sessionStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Puzzle Espacial</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial; text-align: center; background: #0b1021; margin: 0; padding-top: 20px; color: white; }
+        .grid { display: grid; grid-template-columns: repeat(3, 100px); grid-template-rows: repeat(3, 100px); gap: 2px; justify-content: center; margin: 20px auto; background: #3b82f6; padding: 4px; width: max-content; box-shadow: 0 0 15px rgba(59,130,246,0.5); }
+        .slot { width: 100px; height: 100px; background: rgba(30,41,59,0.8); display: flex; justify-content: center; align-items: center; border: 1px dashed rgba(255,255,255,0.2); }
+        .pieza { width: 100px; height: 100px; background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=300&h=300&fit=crop'); cursor: grab; box-shadow: inset 0 0 2px rgba(0,0,0,0.8); }
+        .banco { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 20px auto; background: #1e293b; padding: 20px; width: 350px; min-height: 110px; border-radius: 10px; border: 2px dashed #64748b; }
+        a { display: inline-block; margin-top: 10px; color: #60a5fa; text-decoration: none; font-weight: bold; }
+        button { background: #10b981; color: white; border: none; padding: 12px 25px; cursor: pointer; font-size: 16px; border-radius: 5px; margin-top: 10px; font-weight: bold; }
+        button:hover { background: #059669; }
+    </style>
+</head>
+<body>
+    <h2>Reconstruye la Nebulosa</h2>
+    <p style="color:#cbd5e1;">Arrastra las piezas. Recompensa: 💰 300 pts.</p>
+
+    <div class="grid" id="tablero"></div>
+    <div class="banco" id="banco" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+
+    <button onclick="revisarVictoria()">Comprobar Integridad</button>
+    <br><a href="hub.html">← Abortar al Hub</a>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        const tablero = document.getElementById('tablero');
+        const banco = document.getElementById('banco');
+        let piezasArray = [];
+
+        for(let i=0; i<9; i++) {
+            let slot = document.createElement('div');
+            slot.className = 'slot'; slot.id = 's' + i;
+            slot.ondrop = drop; slot.ondragover = allowDrop;
+            tablero.appendChild(slot);
+
+            let pieza = document.createElement('div');
+            pieza.className = 'pieza'; pieza.id = 'p' + i;
+            pieza.draggable = true; pieza.ondragstart = drag;
+            
+            let x = (i % 3) * 100; let y = Math.floor(i / 3) * 100;
+            pieza.style.backgroundPosition = `-${x}px -${y}px`;
+            
+            piezasArray.push(pieza);
+        }
+
+        piezasArray.sort(() => Math.random() - 0.5).forEach(p => banco.appendChild(p));
+
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            let data = ev.dataTransfer.getData("text");
+            if ((ev.target.classList.contains("slot") && ev.target.children.length === 0) || ev.target.id === "banco") {
+                ev.target.appendChild(document.getElementById(data));
+            }
+        }
+
+        function revisarVictoria() {
+            let aciertos = 0;
+            for(let i=0; i<9; i++) {
+                let slot = document.getElementById('s' + i);
+                if(slot.firstChild && slot.firstChild.id === 'p' + i) aciertos++;
+            }
+
+            if(aciertos === 9) {
+                let db = JSON.parse(localStorage.getItem('usersDB'));
+                db[user].puntos += 300; // Puntos masivos
+                let score = 1000;
+                let msg = "¡Imagen reconstruida! Ganas 💰 300 puntos.";
+                
+                if(score > db[user].puzzle) {
+                    db[user].puzzle = score;
+                    msg += " ¡Récord máximo alcanzado!";
+                }
+                localStorage.setItem('usersDB', JSON.stringify(db));
+                Swal.fire('¡Impresionante!', msg, 'success').then(()=>window.location.href='hub.html');
+            } else {
+                Swal.fire('Piezas mal ubicadas', `Tienes ${aciertos} de 9 piezas correctas.`, 'warning');
+            }
+        }
+    </script>
+</body>
+</html>

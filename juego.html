@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gato vs IA</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial; text-align: center; background: #0b1021; color: white; padding-top: 30px; }
+        .tablero { display: grid; grid-template-columns: repeat(3, 100px); gap: 5px; justify-content: center; margin: 20px auto; background: #1e293b; padding: 10px; width: max-content; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .celda { width: 100px; height: 100px; background: #334155; font-size: 60px; display: flex; justify-content: center; align-items: center; cursor: pointer; font-weight: bold; border-radius: 5px; }
+        .celda.x { color: #60a5fa; text-shadow: 0 0 10px #3b82f6; } 
+        .celda.o { color: #f87171; text-shadow: 0 0 10px #ef4444; }
+        .info { font-size: 20px; color: #facc15; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px; display: inline-block; }
+        a { display: block; margin-top: 20px; color: #60a5fa; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Duelo contra la Máquina</h2>
+    <div class="info">Racha Actual: <span id="racha" style="color:white;font-weight:bold;">0</span> 🔥<br><span style="font-size:12px;">(+50 pts por victoria)</span></div>
+    
+    <div class="tablero" id="tablero"></div>
+    <a href="hub.html">← Volver al Hub para Guardar</a>
+
+    <script>
+        const user = sessionStorage.getItem('currentUser');
+        if(!user) window.location.href = 'index.html';
+
+        let celdas = ["", "", "", "", "", "", "", "", ""];
+        let racha = 0;
+        let db = JSON.parse(localStorage.getItem('usersDB'));
+
+        function crearTablero() {
+            const t = document.getElementById('tablero');
+            t.innerHTML = '';
+            celdas = ["", "", "", "", "", "", "", "", ""];
+            for(let i=0; i<9; i++) {
+                let div = document.createElement('div');
+                div.className = 'celda';
+                div.onclick = () => turnoJugador(i, div);
+                t.appendChild(div);
+            }
+            document.getElementById('racha').innerText = racha;
+        }
+
+        function turnoJugador(i, div) {
+            if(celdas[i] !== "") return;
+            celdas[i] = "X"; div.innerText = "X"; div.classList.add('x');
+            if(verificarGanador("X")) return;
+            setTimeout(turnoIA, 400); 
+        }
+
+        function turnoIA() {
+            let vacias = celdas.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+            if(vacias.length === 0) return;
+            let eleccion = vacias[Math.floor(Math.random() * vacias.length)];
+            celdas[eleccion] = "O";
+            let div = document.getElementById('tablero').children[eleccion];
+            div.innerText = "O"; div.classList.add('o');
+            verificarGanador("O");
+        }
+
+        function verificarGanador(jugador) {
+            const combos = [ [0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6] ];
+            let gano = combos.some(c => celdas[c[0]]===jugador && celdas[c[1]]===jugador && celdas[c[2]]===jugador);
+            
+            if(gano) {
+                if(jugador === "X") {
+                    racha++;
+                    db[user].puntos += 50; // ¡Puntos por victoria!
+                    localStorage.setItem('usersDB', JSON.stringify(db));
+                    Swal.fire('¡Victoria!', 'Has ganado 💰 50 puntos.', 'success').then(crearTablero);
+                } else {
+                    guardarRecord();
+                    racha = 0;
+                    Swal.fire('Derrota', 'La máquina te ha vencido. Racha a 0.', 'error').then(crearTablero);
+                }
+                return true;
+            }
+            if(!celdas.includes("")) {
+                Swal.fire('Empate', 'Ninguno gana puntos.', 'info').then(crearTablero);
+                return true;
+            }
+            return false;
+        }
+
+        function guardarRecord() {
+            if(racha > db[user].gato) {
+                db[user].gato = racha;
+                localStorage.setItem('usersDB', JSON.stringify(db));
+                Swal.fire('¡Nuevo Récord!', `Tu mejor racha fue: ${racha}`, 'success');
+            }
+        }
+        crearTablero();
+    </script>
+</body>
+</html>
